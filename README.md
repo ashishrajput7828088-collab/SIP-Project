@@ -10,14 +10,28 @@ Full-stack AI-powered student productivity platform built with **React + TypeScr
 - **Focus Mode**: Drift-free Pomodoro timer with Web Audio alarm and session history.
 - **AI Study Assistant**: Personalized Gemini chat with saved conversation history.
 
-## Local Setup
-1. **Backend** (`server/`):
-   - Copy `server/.env.example` to `server/.env` and fill `MONGO_URI`, `JWT_SECRET`, `GEMINI_API_KEY`, and VAPID keys.
-   - Run: `cd server && npm install && npm run dev`
-2. **Frontend** (`client/`):
-   - Copy `client/.env.example` to `client/.env` (`VITE_API_URL=http://localhost:5000`).
-   - Run: `cd client && npm install && npm run dev`
+## Deploy on Vercel from GitHub (Zero Errors)
+Deploy this single GitHub repository as **2 Vercel Projects**:
 
-## Live Deployment
-- **Backend (Render)**: Root directory `server`, Build `npm install`, Start `npm start`, Health check `/api/health`. Set `MONGO_URI`, `JWT_SECRET`, `GEMINI_API_KEY`, `GEMINI_MODEL=gemini-3.5-flash-lite`, `CLIENT_ORIGIN` (your frontend URL), and VAPID keys.
-- **Frontend (Vercel / Netlify)**: Root directory `client`, Build `npm run build`, Output `dist`. Set `VITE_API_URL` to your deployed backend URL. `client/vercel.json` and `client/public/_redirects` are included for SPA routing.
+1. **Backend Project (Vercel)**:
+   - Import your GitHub repo in Vercel → set **Root Directory** to `server`.
+   - Framework Preset: **Other** (uses `server/vercel.json` + `server/api/index.js`).
+   - Add Environment Variables:
+     - `MONGO_URI`
+     - `JWT_SECRET`
+     - `GEMINI_API_KEY`
+     - `GEMINI_MODEL` = `gemini-3.5-flash-lite`
+     - `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`
+     - `CLIENT_ORIGIN` = your frontend Vercel URL
+   - Deploy and verify `https://<your-backend>.vercel.app/api/health` returns `"mongoConnected": true`.
+
+2. **Frontend Project (Vercel)**:
+   - Import the same GitHub repo in Vercel → set **Root Directory** to `client`.
+   - Framework Preset: **Vite** (Build: `npm run build`, Output: `dist`).
+   - Add Environment Variable:
+     - `VITE_API_URL` = `https://<your-backend>.vercel.app` (no trailing slash)
+   - Deploy! (`client/vercel.json` handles all SPA route refreshes automatically.)
+
+## Local Setup
+1. **Backend**: `cd server && npm install && npm run dev`
+2. **Frontend**: `cd client && npm install && npm run dev`

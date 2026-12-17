@@ -4,7 +4,8 @@ const {
 const express = require("express");
 const cors = require("cors");
 const mongoose = require("mongoose");
-require("dotenv").config();
+const path = require("path");
+require("dotenv").config({ path: path.join(__dirname, ".env") });
 
 const { createRateLimiter } = require("./middleware/rateLimit");
 
@@ -33,7 +34,12 @@ app.use(
   cors({
     origin(origin, callback) {
       // Allow requests with no Origin header (e.g. curl, mobile apps, same-origin)
-      if (!origin || allowedOrigins.includes(origin)) {
+      if (!origin) return callback(null, true);
+      const cleanOrigin = origin.replace(/\/+$/, "");
+      if (
+        allowedOrigins.includes(cleanOrigin) ||
+        (process.env.VERCEL && cleanOrigin.endsWith(".vercel.app"))
+      ) {
         return callback(null, true);
       }
       return callback(new Error("Not allowed by CORS"));
@@ -65,15 +71,43 @@ const aiLimiter = createRateLimiter({
   message: "Too many AI requests. Please wait a moment before trying again.",
 });
 
-app.use("/api", (req, res, next) => {
-  if (req.path === "/health") return next();
-  if (mongoose.connection.readyState !== 1) {
-    return res.status(503).json({
-      message:
-        "Database is not connected. Please set a valid MONGO_URI in server/.env and restart the server.",
+let dbConnectPromise = null;
+
+async function connectDB() {
+  if (mongoose.connection.readyState === 1) return mongoose.connection;
+  if (!process.env.MONGO_URI) {
+    throw new Error("MONGO_URI is not set in environment variables.");
+  }
+  if (!dbConnectPromise) {
+    dbConnectPromise = mongoose.connect(process.env.MONGO_URI).catch((err) => {
+      dbConnectPromise = null;
+      throw err;
     });
   }
-  return next();
+  return dbConnectPromise;
+}
+
+app.use("/api", async (req, res, next) => {
+  if (req.path === "/health") {
+    try {
+      if (process.env.MONGO_URI && mongoose.connection.readyState !== 1) {
+        await connectDB();
+      }
+    } catch {
+      // /api/health reports mongoConnected: false instead of failing
+    }
+    return next();
+  }
+  try {
+    await connectDB();
+    return next();
+  } catch (err) {
+    console.error("Database connection error:", err.message);
+    return res.status(503).json({
+      message:
+        "Database is not connected. Please set a valid MONGO_URI in environment variables.",
+    });
+  }
 });
 
 app.use("/api/auth", authLimiter, authRoutes);
@@ -125,28 +159,31 @@ if (!process.env.JWT_SECRET) {
   );
 }
 
-if (!process.env.MONGO_URI) {
-  console.error("ERROR: MONGO_URI is not set in server/.env.");
-  process.exit(1);
+if (require.main === module) {
+  if (!process.env.MONGO_URI) {
+    console.error("ERROR: MONGO_URI is not set in server/.env.");
+    process.exit(1);
+  }
+
+  const server = app.listen(PORT, () => {
+    console.log(`Server running on http://localhost:${PORT}`);
+  });
+
+  server.on("error", (err) => {
+    console.error("Server listen error:", err.message);
+  });
+
+  connectDB()
+    .then(() => {
+      console.log("MongoDB connected successfully");
+      startClassReminderScheduler();
+    })
+    .catch((error) => {
+      console.error("MongoDB connection failed:", error.message);
+      console.warn(
+        "API server is listening, but database routes will return 503 until MONGO_URI is valid."
+      );
+    });
 }
 
-const server = app.listen(PORT, () => {
-  console.log(`Server running on http://localhost:${PORT}`);
-});
-
-server.on("error", (err) => {
-  console.error("Server listen error:", err.message);
-});
-
-mongoose
-  .connect(process.env.MONGO_URI)
-  .then(() => {
-    console.log("MongoDB connected successfully");
-    startClassReminderScheduler();
-  })
-  .catch((error) => {
-    console.error("MongoDB connection failed:", error.message);
-    console.warn(
-      "API server is listening, but database routes will return 503 until MONGO_URI is valid."
-    );
-  });
+module.exports = { app, connectDB };
