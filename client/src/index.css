@@ -1,0 +1,152 @@
+@import "./styles/tokens.css";
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+:root {
+  font-family: var(--aven-font-sans);
+  color: var(--aven-ink);
+  background: var(--aven-bg);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  min-height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+  background: var(--aven-bg);
+  color: var(--aven-ink);
+}
+
+body {
+  min-width: 320px;
+  line-height: 1.5;
+}
+
+::selection {
+  color: #FFFFFF;
+  background: var(--aven-blue);
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+:where(button, a, input, select, textarea):focus-visible {
+  outline: none;
+  box-shadow: var(--aven-focus-ring);
+}
+
+/* Shared AVEN utility classes */
+.aven-card {
+  background: var(--aven-surface);
+  border: 1px solid var(--aven-border);
+  border-radius: var(--aven-radius-lg);
+  box-shadow: var(--aven-shadow-sm);
+}
+
+.aven-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border: none;
+  border-radius: var(--aven-radius-md);
+  background: var(--aven-blue);
+  color: #FFFFFF;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 180ms ease, transform 160ms ease, box-shadow 180ms ease;
+}
+
+.aven-btn-primary:hover:not(:disabled) {
+  background: var(--aven-blue-hover);
+  box-shadow: 0 6px 16px rgba(37, 113, 225, 0.25);
+}
+
+.aven-btn-primary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.aven-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border: 1px solid var(--aven-border-strong);
+  border-radius: var(--aven-radius-md);
+  background: var(--aven-surface);
+  color: var(--aven-ink);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 180ms ease, border-color 180ms ease;
+}
+
+.aven-btn-secondary:hover:not(:disabled) {
+  background: var(--aven-bg);
+  border-color: var(--aven-blue);
+}
+
+.aven-badge-gold {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--aven-radius-pill);
+  background: rgba(243, 196, 78, 0.2);
+  color: #8A6100;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.aven-badge-green {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--aven-radius-pill);
+  background: rgba(48, 168, 32, 0.14);
+  color: #1F7A14;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.aven-alert-error {
+  padding: 12px 16px;
+  border-radius: var(--aven-radius-md);
+  background: rgba(216, 34, 31, 0.08);
+  border: 1px solid rgba(216, 34, 31, 0.28);
+  color: var(--aven-danger);
+  font-size: 0.92rem;
+  font-weight: 500;
+}
+
+.aven-alert-success {
+  padding: 12px 16px;
+  border-radius: var(--aven-radius-md);
+  background: rgba(48, 168, 32, 0.1);
+  border: 1px solid rgba(48, 168, 32, 0.3);
+  color: #1F7A14;
+  font-size: 0.92rem;
+  font-weight: 500;
+}

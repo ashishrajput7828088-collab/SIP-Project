@@ -1,0 +1,130 @@
+.buddy-container {
+  max-width: 1020px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 22px;
+}
+
+.buddy-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.buddy-card {
+  position: relative;
+  width: 100%;
+  background: var(--aven-surface);
+  border: 2px solid var(--aven-border);
+  border-radius: var(--aven-radius-lg);
+  padding: 20px 16px 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  cursor: pointer;
+  box-shadow: var(--aven-shadow-sm);
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.buddy-card:hover {
+  border-color: var(--aven-blue);
+  box-shadow: var(--aven-shadow-md);
+}
+
+.buddy-card.selected {
+  border-color: var(--aven-blue);
+  background: linear-gradient(180deg, var(--aven-surface) 0%, rgba(37, 113, 225, 0.06) 100%);
+  box-shadow: 0 14px 32px rgba(37, 113, 225, 0.18);
+}
+
+.selected-check {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--aven-green);
+  color: #FFFFFF;
+  font-weight: 800;
+  font-size: 0.9rem;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 4px 10px rgba(48, 168, 32, 0.35);
+}
+
+.buddy-image-area {
+  width: 136px;
+  height: 136px;
+  border-radius: 50%;
+  background: var(--aven-bg);
+  border: 1px solid var(--aven-border);
+  display: grid;
+  place-items: center;
+  margin-bottom: 14px;
+  overflow: hidden;
+}
+
+.buddy-image {
+  width: 112px;
+  height: 112px;
+  object-fit: contain;
+}
+
+.buddy-info h3 {
+  margin: 0;
+  font-size: 1.08rem;
+  font-weight: 800;
+  color: var(--aven-ink);
+}
+
+.buddy-info p {
+  margin: 4px 0 0;
+  font-size: 0.85rem;
+  color: var(--aven-ink-muted);
+}
+
+.buddy-selection-banner {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 18px;
+  border-radius: var(--aven-radius-pill);
+  background: var(--aven-surface);
+  border: 1px solid var(--aven-border-strong);
+  box-shadow: var(--aven-shadow-sm);
+  font-size: 0.92rem;
+}
+
+.buddy-actions {
+  display: flex;
+  justify-content: center;
+}
+
+.buddy-continue {
+  padding: 13px 28px;
+  font-size: 1rem;
+}
+
+.buddy-note {
+  margin: 0;
+  font-size: 0.86rem;
+  color: var(--aven-ink-muted);
+  text-align: center;
+}
+
+@media (max-width: 900px) {
+  .buddy-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 480px) {
+  .buddy-grid {
+    grid-template-columns: 1fr;
+  }
+}

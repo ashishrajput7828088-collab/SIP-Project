@@ -1,0 +1,320 @@
+.timetable-layout {
+  max-width: 960px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.timetable-section {
+  padding: 24px;
+}
+
+.timetable-eyebrow {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--aven-blue);
+  margin-bottom: 4px;
+}
+
+.timetable-section h2 {
+  margin: 0;
+  font-size: 1.2rem;
+  color: var(--aven-ink);
+}
+
+.timetable-sub {
+  margin: 4px 0 0;
+  font-size: 0.88rem;
+  color: var(--aven-ink-muted);
+}
+
+.timetable-upload-row {
+  margin-top: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.timetable-file-name {
+  margin: 10px 0 0;
+  font-size: 0.86rem;
+  color: var(--aven-ocean);
+  font-weight: 600;
+}
+
+.timetable-section-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.timetable-toolbar {
+  margin-top: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.timetable-empty {
+  margin-top: 18px;
+  padding: 32px 18px;
+  border-radius: var(--aven-radius-md);
+  border: 1px dashed var(--aven-border-strong);
+  background: var(--aven-bg);
+  text-align: center;
+}
+
+.timetable-empty-icon {
+  font-size: 2rem;
+}
+
+.timetable-empty h3 {
+  margin: 8px 0 4px;
+  font-size: 1.05rem;
+}
+
+.timetable-empty p {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--aven-ink-muted);
+}
+
+.timetable-class-list {
+  margin-top: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.timetable-class-card {
+  padding: 16px;
+  border-radius: var(--aven-radius-md);
+  background: var(--aven-bg);
+  border: 1px solid var(--aven-border);
+}
+
+.timetable-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.timetable-class-number {
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--aven-ocean);
+}
+
+.timetable-remove-button {
+  background: transparent;
+  border: 1px solid rgba(216, 34, 31, 0.35);
+  color: var(--aven-danger);
+  border-radius: 8px;
+  padding: 4px 10px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.timetable-fields-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.timetable-subject-field {
+  grid-column: span 2;
+}
+
+.timetable-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.timetable-field span {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--aven-ink-muted);
+}
+
+.timetable-field input,
+.timetable-field select {
+  width: 100%;
+  padding: 9px 11px;
+  border-radius: 10px;
+  border: 1px solid var(--aven-border-strong);
+  background: var(--aven-surface);
+  color: var(--aven-ink);
+}
+
+.timetable-save-row {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--aven-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.timetable-save-hint {
+  font-size: 0.86rem;
+  color: var(--aven-ink-muted);
+}
+
+.timetable-reminder-note {
+  margin-top: 14px;
+  padding: 14px 16px;
+  border-radius: var(--aven-radius-md);
+  background: var(--aven-bg);
+  border: 1px solid var(--aven-border);
+}
+
+.timetable-reminder-note strong {
+  display: block;
+  font-size: 0.92rem;
+}
+
+.timetable-reminder-note p {
+  margin: 4px 0 0;
+  font-size: 0.86rem;
+  color: var(--aven-ink-muted);
+}
+
+.timetable-reminder-actions {
+  margin-top: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.timetable-view-toggle {
+  margin-left: auto;
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 10px;
+  border: 1px solid var(--aven-border-strong);
+  background: var(--aven-bg);
+  gap: 4px;
+}
+
+.timetable-view-toggle button {
+  padding: 6px 12px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--aven-ink-muted);
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.timetable-view-toggle button.active {
+  background: var(--aven-blue);
+  color: #FFFFFF;
+}
+
+.timetable-weekly-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.timetable-day-column {
+  border: 1px solid var(--aven-border);
+  border-radius: var(--aven-radius-md);
+  background: var(--aven-bg);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.timetable-day-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--aven-border);
+}
+
+.timetable-day-header strong {
+  font-size: 0.94rem;
+  color: var(--aven-ink);
+}
+
+.timetable-day-header span {
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(37, 113, 225, 0.12);
+  color: var(--aven-blue);
+}
+
+.timetable-day-empty {
+  margin: 8px 0;
+  font-size: 0.84rem;
+  color: var(--aven-ink-subtle);
+}
+
+.timetable-day-slots {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.timetable-slot-card {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--aven-surface);
+  border: 1px solid var(--aven-border);
+  border-left: 3px solid var(--aven-blue);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.timetable-slot-time {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--aven-blue);
+}
+
+.timetable-slot-subject {
+  font-size: 0.9rem;
+  color: var(--aven-ink);
+  word-break: break-word;
+}
+
+.timetable-slot-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 0.76rem;
+  color: var(--aven-ink-muted);
+}
+
+@media (max-width: 720px) {
+  .timetable-view-toggle {
+    margin-left: 0;
+  }
+
+  .timetable-fields-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .timetable-subject-field {
+    grid-column: span 1;
+  }
+}

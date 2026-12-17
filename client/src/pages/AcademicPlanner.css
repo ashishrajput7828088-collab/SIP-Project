@@ -1,0 +1,253 @@
+.planner-layout {
+  max-width: 900px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.planner-card {
+  padding: 28px 24px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.planner-file-icon {
+  width: 58px;
+  height: 58px;
+  border-radius: 16px;
+  background: var(--aven-bg);
+  border: 1px solid var(--aven-border);
+  display: grid;
+  place-items: center;
+  font-size: 1.75rem;
+  margin-bottom: 14px;
+}
+
+.planner-card h2 {
+  margin: 0;
+  font-size: 1.3rem;
+  color: var(--aven-ink);
+}
+
+.planner-sub {
+  margin: 8px 0 20px;
+  max-width: 560px;
+  font-size: 0.92rem;
+  color: var(--aven-ink-muted);
+}
+
+.planner-form {
+  width: 100%;
+  max-width: 520px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.planner-form input[type="file"] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.planner-file-label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 18px 16px;
+  border-radius: var(--aven-radius-md);
+  border: 2px dashed var(--aven-border-strong);
+  background: var(--aven-bg);
+  color: var(--aven-ink);
+  font-weight: 600;
+  font-size: 0.94rem;
+  cursor: pointer;
+  transition: border-color 180ms ease, background-color 180ms ease;
+}
+
+.planner-file-label:hover {
+  border-color: var(--aven-blue);
+  background: rgba(37, 113, 225, 0.05);
+}
+
+.planner-upload-button {
+  width: 100%;
+  padding: 12px 18px;
+}
+
+.planner-msg {
+  width: 100%;
+  max-width: 520px;
+  margin: 14px 0 0;
+  text-align: left;
+}
+
+.planner-preview {
+  padding: 26px 28px;
+}
+
+.planner-preview-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--aven-border);
+  margin-bottom: 18px;
+}
+
+.planner-preview-header h2 {
+  margin: 0;
+  font-size: 1.25rem;
+  color: var(--aven-ink);
+}
+
+.planner-preview-header p {
+  margin: 4px 0 0;
+  font-size: 0.88rem;
+  color: var(--aven-ink-muted);
+}
+
+.notes-content {
+  color: var(--aven-ink);
+  line-height: 1.65;
+  overflow-x: auto;
+}
+
+.notes-content table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 14px 0;
+}
+
+.notes-content th,
+.notes-content td {
+  border: 1px solid var(--aven-border);
+  padding: 8px 10px;
+  text-align: left;
+}
+
+.notes-content th {
+  background: var(--aven-bg);
+}
+
+@media (max-width: 640px) {
+  .planner-preview-header {
+    flex-direction: column;
+  }
+}
+
+.planner-preview-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.planner-library {
+  padding: 24px 26px;
+}
+
+.planner-library-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.planner-library-header h2 {
+  margin: 0;
+  font-size: 1.15rem;
+  color: var(--aven-ink);
+}
+
+.planner-library-header p {
+  margin: 4px 0 0;
+  font-size: 0.88rem;
+  color: var(--aven-ink-muted);
+}
+
+.planner-library-empty {
+  margin: 0;
+  color: var(--aven-ink-muted);
+  font-size: 0.92rem;
+}
+
+.planner-notes-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 14px;
+}
+
+.planner-note-card {
+  padding: 16px;
+  border-radius: var(--aven-radius-md);
+  border: 1px solid var(--aven-border);
+  background: var(--aven-bg);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.planner-note-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.78rem;
+  color: var(--aven-ink-muted);
+}
+
+.planner-note-type {
+  padding: 2px 8px;
+  border-radius: var(--aven-radius-pill);
+  background: rgba(37, 113, 225, 0.12);
+  color: var(--aven-blue);
+  font-weight: 700;
+}
+
+.planner-note-card h3 {
+  margin: 0;
+  font-size: 0.98rem;
+  color: var(--aven-ink);
+  word-break: break-word;
+}
+
+.planner-note-sub {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--aven-ink-muted);
+}
+
+.planner-note-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 6px;
+}
+
+.planner-note-actions .aven-btn-secondary {
+  flex: 1;
+  padding: 7px 10px;
+  font-size: 0.84rem;
+}
+
+.planner-delete-btn {
+  padding: 7px 10px;
+  border-radius: var(--aven-radius-md);
+  border: 1px solid rgba(216, 34, 31, 0.25);
+  background: transparent;
+  color: var(--aven-danger);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.planner-delete-btn:hover {
+  background: rgba(216, 34, 31, 0.08);
+}

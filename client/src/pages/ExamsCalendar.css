@@ -1,0 +1,249 @@
+.excal-layout {
+  max-width: 1050px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.excal-tabs {
+  display: inline-flex;
+  gap: 6px;
+  padding: 5px;
+  border-radius: 14px;
+  background: var(--aven-surface);
+  border: 1px solid var(--aven-border);
+  align-self: flex-start;
+  flex-wrap: wrap;
+}
+
+.excal-tabs button {
+  padding: 9px 16px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--aven-ink-muted);
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.excal-tabs button.active {
+  background: var(--aven-blue);
+  color: #FFFFFF;
+}
+
+.excal-card {
+  padding: 22px 24px;
+}
+
+.excal-card h2 {
+  margin: 0 0 6px;
+  font-size: 1.15rem;
+  color: var(--aven-ink);
+}
+
+.excal-sub {
+  margin: 0 0 14px;
+  font-size: 0.88rem;
+  color: var(--aven-ink-muted);
+}
+
+.excal-upload-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+
+.excal-upload-row input[type="file"] {
+  flex: 1 1 260px;
+  padding: 8px;
+  border-radius: 10px;
+  border: 1px dashed var(--aven-border-strong);
+  background: var(--aven-bg);
+  color: var(--aven-ink);
+}
+
+.excal-form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.excal-form-grid input,
+.excal-form-grid select {
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--aven-border-strong);
+  background: var(--aven-bg);
+  color: var(--aven-ink);
+  font-size: 0.88rem;
+}
+
+.excal-list-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.excal-empty {
+  margin: 0;
+  color: var(--aven-ink-muted);
+  font-size: 0.9rem;
+}
+
+.excal-items-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 14px;
+}
+
+.excal-item-card {
+  padding: 15px;
+  border-radius: var(--aven-radius-md);
+  border: 1px solid var(--aven-border);
+  background: var(--aven-bg);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.excal-item-card.completed {
+  opacity: 0.65;
+}
+
+.excal-item-card.urgency-critical {
+  border-left: 4px solid #D8221F;
+  background: rgba(216, 34, 31, 0.05);
+}
+
+.excal-item-card.urgency-high {
+  border-left: 4px solid #E04428;
+}
+
+.excal-item-card.urgency-soon {
+  border-left: 4px solid #D97706;
+}
+
+.excal-item-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.excal-type-badge {
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgba(37, 113, 225, 0.12);
+  color: var(--aven-blue);
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: capitalize;
+}
+
+.excal-urgency-pill {
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.excal-urgency-pill.urgency-critical {
+  background: rgba(216, 34, 31, 0.14);
+  color: #C91D1A;
+}
+
+.excal-urgency-pill.urgency-high {
+  background: rgba(224, 68, 40, 0.14);
+  color: #C8371D;
+}
+
+.excal-urgency-pill.urgency-soon {
+  background: rgba(217, 119, 6, 0.14);
+  color: #B45309;
+}
+
+.excal-item-card h3 {
+  margin: 0;
+  font-size: 1rem;
+  color: var(--aven-ink);
+}
+
+.excal-meta,
+.excal-notes {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--aven-ink-muted);
+}
+
+.excal-item-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 6px;
+}
+
+.excal-item-actions .aven-btn-secondary {
+  flex: 1;
+  padding: 6px 10px;
+  font-size: 0.82rem;
+}
+
+.excal-del-btn {
+  padding: 6px 11px;
+  border-radius: 10px;
+  border: 1px solid rgba(216, 34, 31, 0.3);
+  background: transparent;
+  color: var(--aven-danger);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.excal-del-btn:hover {
+  background: rgba(216, 34, 31, 0.08);
+}
+
+.excal-events-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.excal-event-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  border-radius: var(--aven-radius-md);
+  border: 1px solid var(--aven-border);
+  background: var(--aven-bg);
+  flex-wrap: wrap;
+}
+
+.excal-event-row.urgency-critical {
+  border-left: 4px solid #D8221F;
+}
+
+.excal-event-date {
+  min-width: 115px;
+  display: flex;
+  flex-direction: column;
+  font-size: 0.84rem;
+  color: var(--aven-blue);
+}
+
+.excal-event-body {
+  flex: 1 1 240px;
+}
+
+.excal-event-body p {
+  margin: 4px 0 0;
+  font-size: 0.84rem;
+  color: var(--aven-ink-muted);
+}
