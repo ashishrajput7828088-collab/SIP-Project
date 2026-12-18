@@ -186,17 +186,19 @@ if (invalidClass) {
       await navigator.serviceWorker.ready;
 
       const keyData = await request("/push/public-key");
-      let subscription = await registration.pushManager.getSubscription();
-
-      if (!subscription) {
-        if (!keyData.publicKey) {
-          throw new Error("Push public key is missing.");
-        }
-        subscription = await registration.pushManager.subscribe({
-          userVisibleOnly: true,
-          applicationServerKey: base64ToBytes(keyData.publicKey),
-        });
+      if (!keyData.publicKey) {
+        throw new Error("Push public key is missing.");
       }
+
+      let subscription = await registration.pushManager.getSubscription();
+      if (subscription) {
+        await subscription.unsubscribe().catch(() => {});
+      }
+
+      subscription = await registration.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: base64ToBytes(keyData.publicKey),
+      });
 
       await request("/push/subscribe", {
         method: "POST",

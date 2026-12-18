@@ -28,6 +28,12 @@ function serializeUser(user) {
     preferredStudyTime: user.preferredStudyTime,
     avatar: user.avatar || "",
     avatarName: user.avatarName || "",
+    notificationSettings: {
+      enabled: user.notificationSettings?.enabled ?? true,
+      firstClassLeadMinutes: user.notificationSettings?.firstClassLeadMinutes ?? 60,
+      classLeadMinutes: user.notificationSettings?.classLeadMinutes ?? 10,
+      repeatEvery10MinFirstClass: user.notificationSettings?.repeatEvery10MinFirstClass ?? true,
+    },
   };
 }
 
@@ -201,6 +207,7 @@ router.put("/profile", authMiddleware, async (req, res) => {
       preferredStudyTime,
       avatar,
       avatarName,
+      notificationSettings,
     } = req.body;
 
     const updates = {};
@@ -263,6 +270,29 @@ router.put("/profile", authMiddleware, async (req, res) => {
 
     if (typeof avatarName === "string") {
       updates.avatarName = avatarName.trim().slice(0, 40);
+    }
+
+    if (notificationSettings && typeof notificationSettings === "object") {
+      const firstLead = Number(notificationSettings.firstClassLeadMinutes);
+      const classLead = Number(notificationSettings.classLeadMinutes);
+      updates.notificationSettings = {
+        enabled:
+          typeof notificationSettings.enabled === "boolean"
+            ? notificationSettings.enabled
+            : true,
+        firstClassLeadMinutes:
+          Number.isFinite(firstLead) && firstLead >= 0 && firstLead <= 180
+            ? Math.round(firstLead)
+            : 60,
+        classLeadMinutes:
+          Number.isFinite(classLead) && classLead >= 0 && classLead <= 120
+            ? Math.round(classLead)
+            : 10,
+        repeatEvery10MinFirstClass:
+          typeof notificationSettings.repeatEvery10MinFirstClass === "boolean"
+            ? notificationSettings.repeatEvery10MinFirstClass
+            : true,
+      };
     }
 
     const user = await User.findByIdAndUpdate(

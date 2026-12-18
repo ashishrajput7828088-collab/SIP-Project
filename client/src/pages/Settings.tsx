@@ -15,6 +15,10 @@ type Preferences = {
     exams: boolean;
     study: boolean;
     focus: boolean;
+    classRemindersEnabled: boolean;
+    firstClassLeadMinutes: number;
+    classLeadMinutes: number;
+    repeatEvery10MinFirstClass: boolean;
   };
 };
 
@@ -28,6 +32,10 @@ const defaults: Preferences = {
     exams: true,
     study: true,
     focus: false,
+    classRemindersEnabled: true,
+    firstClassLeadMinutes: 60,
+    classLeadMinutes: 10,
+    repeatEvery10MinFirstClass: true,
   },
 };
 
@@ -82,16 +90,24 @@ const [personalAvatarName] = useState(
       return Notification.permission;
     });
   const [enablingNotifications, setEnablingNotifications] = useState(false);
-  const [notificationsEnabled, setNotificationsEnabled] = useState(() => {
-    if (typeof window === "undefined") return false;
-    return localStorage.getItem("pushNotificationsEnabled") === "true";
-  });
 
   useEffect(() => {
     const token = localStorage.getItem("token");
     if (!token) return;
 
-    apiFetch<{ user?: { availableHours?: number; preferredStudyTime?: string; studyBuddy?: string } }>("/api/auth/me")
+    apiFetch<{
+      user?: {
+        availableHours?: number;
+        preferredStudyTime?: string;
+        studyBuddy?: string;
+        notificationSettings?: {
+          enabled?: boolean;
+          firstClassLeadMinutes?: number;
+          classLeadMinutes?: number;
+          repeatEvery10MinFirstClass?: boolean;
+        };
+      };
+    }>("/api/auth/me")
       .then((data) => {
         const user = data.user || (data as unknown as { availableHours?: number; preferredStudyTime?: string; studyBuddy?: string });
         if (user.availableHours != null) {
@@ -101,6 +117,20 @@ const [personalAvatarName] = useState(
           setStudyTime(user.preferredStudyTime);
         }
         if (user.studyBuddy) setBuddy(user.studyBuddy);
+        if (data.user?.notificationSettings) {
+          const ns = data.user.notificationSettings;
+          setPreferences((prev) => ({
+            ...prev,
+            notifications: {
+              ...prev.notifications,
+              classRemindersEnabled: ns.enabled ?? prev.notifications.classRemindersEnabled,
+              firstClassLeadMinutes: ns.firstClassLeadMinutes ?? prev.notifications.firstClassLeadMinutes,
+              classLeadMinutes: ns.classLeadMinutes ?? prev.notifications.classLeadMinutes,
+              repeatEvery10MinFirstClass:
+                ns.repeatEvery10MinFirstClass ?? prev.notifications.repeatEvery10MinFirstClass,
+            },
+          }));
+        }
       })
       .catch((error) => console.error("Profile loading error:", error));
   }, []);
@@ -126,7 +156,7 @@ const [personalAvatarName] = useState(
 
   const updateNotification = (
     key: keyof Preferences["notifications"],
-    value: boolean
+    value: boolean | number
   ) => {
     setPreferences((previous) => ({
       ...previous,
@@ -187,26 +217,37 @@ const [personalAvatarName] = useState(
       };
 
       let subscription = await registration.pushManager.getSubscription();
-
-      if (!subscription) {
-        subscription = await registration.pushManager.subscribe({
-          userVisibleOnly: true,
-          applicationServerKey: base64ToUint8Array(keyData.publicKey),
-        });
+      if (subscription) {
+        await subscription.unsubscribe().catch(() => {});
       }
+
+      subscription = await registration.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: base64ToUint8Array(keyData.publicKey),
+      });
 
       await apiFetch("/api/timetable/push/subscribe", {
         method: "POST",
-        body: JSON.stringify({ subscription }),
+        body: JSON.stringify({ subscription: subscription.toJSON() }),
       });
 
+      try {
+        await registration.showNotification("AVEN Notifications Active 🔔", {
+          body: `First class: ${preferences.notifications.firstClassLeadMinutes}m before · Next classes: ${preferences.notifications.classLeadMinutes}m before`,
+          icon: "/favicon.svg",
+        });
+      } catch {
+        new Notification("AVEN Notifications Active 🔔", {
+          body: "Your class and deadline reminders are enabled!",
+          icon: "/favicon.svg",
+        });
+      }
+
       localStorage.setItem("pushNotificationsEnabled", "true");
-      setNotificationsEnabled(true);
       setNotificationPermission("granted");
-      setNotificationsMessage("Notifications enabled ✓");
+      setNotificationsMessage("Notifications enabled & synced ✓");
     } catch (error) {
       localStorage.setItem("pushNotificationsEnabled", "false");
-      setNotificationsEnabled(false);
       setNotificationsMessage(
         error instanceof Error ? error.message : "Could not enable notifications."
       );
@@ -237,6 +278,12 @@ const [personalAvatarName] = useState(
             studyBuddy: buddy,
             availableHours: Number(hours),
             preferredStudyTime: studyTime,
+            notificationSettings: {
+              enabled: preferences.notifications.classRemindersEnabled,
+              firstClassLeadMinutes: preferences.notifications.firstClassLeadMinutes,
+              classLeadMinutes: preferences.notifications.classLeadMinutes,
+              repeatEvery10MinFirstClass: preferences.notifications.repeatEvery10MinFirstClass,
+            },
           }),
         });
 
@@ -474,9 +521,9 @@ const [personalAvatarName] = useState(
 
             {section === "notifications" && (
               <>
-                <h2>Notifications ??</h2>
+                <h2>Notifications 🔔</h2>
                 <p className="settings-muted">
-                  Select the reminders you want to enable.
+                  Customize when and how AVEN reminds you about classes, exams, and tasks.
                 </p>
 
                 <div className="browser-notifications-card">
@@ -494,7 +541,7 @@ const [personalAvatarName] = useState(
                             : "pending"
                       }`}
                     >
-                      {notificationPermission === "granted" || notificationsEnabled
+                      {notificationPermission === "granted"
                         ? "Allowed"
                         : notificationPermission === "denied"
                           ? "Blocked"
@@ -510,16 +557,12 @@ const [personalAvatarName] = useState(
                     type="button"
                     className="browser-notifications-button"
                     onClick={enableNotifications}
-                    disabled={
-                      enablingNotifications ||
-                      notificationPermission === "granted" ||
-                      notificationsEnabled
-                    }
+                    disabled={enablingNotifications}
                   >
                     {enablingNotifications
-                      ? "Enabling..."
-                      : notificationPermission === "granted" || notificationsEnabled
-                        ? "Notifications Enabled ?"
+                      ? "Syncing..."
+                      : notificationPermission === "granted"
+                        ? "Re-sync & Test Notification 🔔"
                         : "Allow Notifications"}
                   </button>
 
@@ -531,6 +574,66 @@ const [personalAvatarName] = useState(
                       {notificationsMessage}
                     </p>
                   )}
+                </div>
+
+                <div className="browser-notifications-card" style={{ marginTop: "14px" }}>
+                  <p className="browser-notifications-label">CLASS REMINDER TIMING (KAB CHAHIYE)</p>
+                  <h3 style={{ marginBottom: "10px" }}>Schedule your class alerts</h3>
+
+                  <Toggle
+                    title="Enable class reminders"
+                    description="Turn automatic timetable class notifications on or off."
+                    checked={preferences.notifications.classRemindersEnabled}
+                    onChange={(value) => updateNotification("classRemindersEnabled", value)}
+                  />
+
+                  <label className="settings-label" htmlFor="first-class-lead">
+                    First class of the day reminder
+                  </label>
+                  <select
+                    id="first-class-lead"
+                    className="settings-select"
+                    value={preferences.notifications.firstClassLeadMinutes}
+                    onChange={(e) =>
+                      updateNotification("firstClassLeadMinutes", Number(e.target.value))
+                    }
+                  >
+                    <option value={0}>Off</option>
+                    <option value={15}>15 minutes before</option>
+                    <option value={30}>30 minutes before</option>
+                    <option value={45}>45 minutes before</option>
+                    <option value={60}>1 hour (60 min) before (Recommended)</option>
+                    <option value={90}>1.5 hours (90 min) before</option>
+                    <option value={120}>2 hours before</option>
+                  </select>
+
+                  <Toggle
+                    title="10-minute countdown before first class"
+                    description="Also send reminders every 10 minutes (50m, 40m, 30m, 20m, 10m) before your first class."
+                    checked={preferences.notifications.repeatEvery10MinFirstClass}
+                    onChange={(value) =>
+                      updateNotification("repeatEvery10MinFirstClass", value)
+                    }
+                  />
+
+                  <label className="settings-label" htmlFor="other-class-lead">
+                    Every other class reminder
+                  </label>
+                  <select
+                    id="other-class-lead"
+                    className="settings-select"
+                    value={preferences.notifications.classLeadMinutes}
+                    onChange={(e) =>
+                      updateNotification("classLeadMinutes", Number(e.target.value))
+                    }
+                  >
+                    <option value={0}>Off</option>
+                    <option value={5}>5 minutes before</option>
+                    <option value={10}>10 minutes before (Recommended)</option>
+                    <option value={15}>15 minutes before</option>
+                    <option value={20}>20 minutes before</option>
+                    <option value={30}>30 minutes before</option>
+                  </select>
                 </div>
 
                 <Toggle

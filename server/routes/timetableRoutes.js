@@ -419,21 +419,37 @@ router.post("/push/test", authMiddleware, async (req, res) => {
 
     const results = await Promise.allSettled(
       subscriptions.map((item) =>
-        webPush.sendNotification(
-          item.subscription,
-          JSON.stringify({
-            title: "AI Student Manager",
-            body: "Your class reminder notifications are working!",
-            url: "/academic-planner",
+        webPush
+          .sendNotification(
+            item.subscription,
+            JSON.stringify({
+              title: "AVEN Test Notification",
+              body: "Your class reminder notifications are working!",
+              url: "/timetable",
+            })
+          )
+          .catch(async (err) => {
+            if ([401, 403, 404, 410].includes(err?.statusCode)) {
+              await PushSubscription.deleteOne({ _id: item._id }).catch(() => {});
+            }
+            throw err;
           })
-        )
       )
     );
 
+    const delivered = results.filter((r) => r.status === "fulfilled").length;
+    const failed = results.filter((r) => r.status === "rejected").length;
+
+    if (delivered === 0 && failed > 0) {
+      return res.status(410).json({
+        message: "Old push subscription expired. Please click 'Allow / Re-sync Notifications' once.",
+      });
+    }
+
     res.json({
       message: "Test notification request sent.",
-      deliveredToPushService: results.filter((r) => r.status === "fulfilled").length,
-      failed: results.filter((r) => r.status === "rejected").length,
+      deliveredToPushService: delivered,
+      failed,
     });
   } catch (error) {
     console.error("Test push error:", error);

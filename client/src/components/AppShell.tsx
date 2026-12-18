@@ -43,6 +43,33 @@ type LiveNotification = {
   urgent?: boolean;
 };
 
+async function fireBrowserNotification(title: string, body: string, tag?: string) {
+  if (typeof window === "undefined" || !("Notification" in window)) return false;
+  if (Notification.permission !== "granted") return false;
+  try {
+    if ("serviceWorker" in navigator) {
+      const reg = await navigator.serviceWorker.getRegistration("/sw.js").catch(() => null);
+      if (reg && typeof reg.showNotification === "function") {
+        await reg.showNotification(title, {
+          body,
+          icon: "/favicon.svg",
+          badge: "/favicon.svg",
+          tag: tag || `aven-${Date.now()}`,
+        });
+        return true;
+      }
+    }
+  } catch {
+    // Fallback to Notification constructor
+  }
+  try {
+    new Notification(title, { body, icon: "/favicon.svg", tag });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export default function AppShell({
   title,
   subtitle,
@@ -185,10 +212,7 @@ export default function AppShell({
             const seenKey = `aven_notified_${alert.id}_${now.toISOString().slice(0, 10)}`;
             if (!sessionStorage.getItem(seenKey)) {
               sessionStorage.setItem(seenKey, "1");
-              new Notification(alert.title, {
-                body: alert.body,
-                icon: "/favicon.svg",
-              });
+              void fireBrowserNotification(alert.title, alert.body, seenKey);
             }
           }
         }
@@ -200,6 +224,118 @@ export default function AppShell({
     void loadAlerts();
     return () => {
       cancelled = true;
+    };
+  }, [currentPath]);
+
+  // Live 30-second Class Reminder Engine (1 hr before first class + 10-min intervals + 10m before each class)
+  useEffect(() => {
+    if (!getToken()) return;
+    let cancelled = false;
+    let todaysClasses: Array<{
+      _id: string;
+      subject: string;
+      dayOfWeek: number;
+      startTime: string;
+      endTime: string;
+      room?: string;
+    }> = [];
+
+    const readTimingPrefs = () => {
+      try {
+        const rawPrefs = localStorage.getItem("appPreferences");
+        const parsed = rawPrefs ? JSON.parse(rawPrefs) : {};
+        const n = parsed?.notifications || {};
+        const userRaw = localStorage.getItem("user");
+        const userObj = userRaw ? JSON.parse(userRaw) : {};
+        const ns = userObj?.notificationSettings || {};
+        return {
+          enabled: n.classRemindersEnabled ?? ns.enabled ?? true,
+          firstLead: Number(n.firstClassLeadMinutes ?? ns.firstClassLeadMinutes ?? 60),
+          classLead: Number(n.classLeadMinutes ?? ns.classLeadMinutes ?? 10),
+          repeat10: n.repeatEvery10MinFirstClass ?? ns.repeatEvery10MinFirstClass ?? true,
+        };
+      } catch {
+        return { enabled: true, firstLead: 60, classLead: 10, repeat10: true };
+      }
+    };
+
+    const checkClassReminders = () => {
+      if (cancelled || !todaysClasses.length) return;
+      const prefs = readTimingPrefs();
+      if (!prefs.enabled) return;
+
+      const now = new Date();
+      const todayKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+      const nowMinutes = now.getHours() * 60 + now.getMinutes();
+
+      for (let i = 0; i < todaysClasses.length; i++) {
+        const cls = todaysClasses[i];
+        const isFirst = i === 0;
+        const [sh, sm] = cls.startTime.split(":").map(Number);
+        if (!Number.isFinite(sh) || !Number.isFinite(sm)) continue;
+        const diff = sh * 60 + sm - nowMinutes;
+        if (diff <= 0) continue;
+
+        let trigger = false;
+        if (isFirst) {
+          if (prefs.firstLead > 0 && diff === prefs.firstLead) trigger = true;
+          else if (
+            prefs.repeat10 &&
+            prefs.firstLead > 0 &&
+            diff < prefs.firstLead &&
+            diff >= prefs.classLead &&
+            diff % 10 === 0
+          ) {
+            trigger = true;
+          } else if (prefs.classLead > 0 && diff === prefs.classLead) {
+            trigger = true;
+          }
+        } else if (prefs.classLead > 0 && diff === prefs.classLead) {
+          trigger = true;
+        }
+
+        if (!trigger) continue;
+        const dedupeKey = `aven_cls_${todayKey}_${cls._id}_${diff}m`;
+        if (localStorage.getItem(dedupeKey)) continue;
+        localStorage.setItem(dedupeKey, "1");
+
+        const label = diff >= 60 ? `${Math.round(diff / 60)} hr` : `${diff} min`;
+        void fireBrowserNotification(
+          `${isFirst ? "First Class" : "Next Class"} in ${label}: ${cls.subject}`,
+          `${cls.startTime}–${cls.endTime}${cls.room ? ` · Room ${cls.room}` : ""}`,
+          dedupeKey
+        );
+      }
+    };
+
+    const initClasses = async () => {
+      try {
+        const data = await apiFetch<{
+          classes?: Array<{
+            _id: string;
+            subject: string;
+            dayOfWeek: number;
+            startTime: string;
+            endTime: string;
+            room?: string;
+          }>;
+        }>("/api/timetable");
+        if (cancelled) return;
+        const day = new Date().getDay();
+        todaysClasses = (data.classes || [])
+          .filter((c) => c.dayOfWeek === day)
+          .sort((a, b) => a.startTime.localeCompare(b.startTime));
+        checkClassReminders();
+      } catch {
+        // Non-blocking
+      }
+    };
+
+    void initClasses();
+    const timer = window.setInterval(checkClassReminders, 30000);
+    return () => {
+      cancelled = true;
+      window.clearInterval(timer);
     };
   }, [currentPath]);
 
@@ -267,15 +403,20 @@ export default function AppShell({
         await enableQuickNotifications();
         return;
       }
-      new Notification("AVEN Test Notification 🔔", {
-        body: liveNotifications[0]
+      const shown = await fireBrowserNotification(
+        "AVEN Test Notification 🔔",
+        liveNotifications[0]
           ? `${liveNotifications[0].title} — ${liveNotifications[0].body}`
           : "Notifications are working properly on your browser!",
-        icon: "/favicon.svg",
-      });
+        `aven-test-${Date.now()}`
+      );
       await subscribeWebPush().catch(() => false);
       await apiFetch("/api/timetable/push/test", { method: "POST" }).catch(() => null);
-      setNotifFeedback("Test notification sent!");
+      setNotifFeedback(
+        shown
+          ? "Test notification sent! Check your system notification tray."
+          : "Browser blocked popup — check Site Settings → Notifications → Allow."
+      );
     } catch {
       setNotifFeedback("Test notification sent locally.");
     }

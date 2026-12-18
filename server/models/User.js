@@ -71,6 +71,13 @@ const userSchema = new mongoose.Schema(
       default: "",
       trim: true,
     },
+
+    notificationSettings: {
+      enabled: { type: Boolean, default: true },
+      firstClassLeadMinutes: { type: Number, default: 60 },
+      classLeadMinutes: { type: Number, default: 10 },
+      repeatEvery10MinFirstClass: { type: Boolean, default: true },
+    },
   },
   {
     timestamps: true,

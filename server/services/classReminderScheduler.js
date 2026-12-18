@@ -3,6 +3,7 @@ const cron = require("node-cron");
 const webPush = require("web-push");
 const TimetableClass = require("../models/TimetableClass");
 const PushSubscription = require("../models/PushSubscription");
+const User = require("../models/User");
 
 const TIME_ZONE = "Asia/Kolkata";
 
@@ -58,55 +59,96 @@ async function sendClassReminders() {
   const classes = await TimetableClass.find({
     active: true,
     dayOfWeek: now.dayOfWeek,
-  });
+  }).sort({ startTime: 1 });
 
+  // Group classes by user to identify each student's first class of the day
+  const byUser = new Map();
   for (const item of classes) {
-    const [startHour, startMinute] = item.startTime.split(":").map(Number);
-    const reminderAt = startHour * 60 + startMinute - 15;
+    const uid = String(item.userId);
+    if (!byUser.has(uid)) byUser.set(uid, []);
+    byUser.get(uid).push(item);
+  }
 
-    if (reminderAt !== nowMinutes) continue;
+  for (const [uid, userClasses] of byUser.entries()) {
+    const userDoc = await User.findById(uid).select("notificationSettings").lean();
+    const settings = userDoc?.notificationSettings || {};
+    if (settings.enabled === false) continue;
 
-    const reminderKey = `${now.dateKey}-${item._id}`;
+    const firstLead = Number.isFinite(settings.firstClassLeadMinutes)
+      ? settings.firstClassLeadMinutes
+      : 60;
+    const classLead = Number.isFinite(settings.classLeadMinutes)
+      ? settings.classLeadMinutes
+      : 10;
+    const repeat10 = settings.repeatEvery10MinFirstClass !== false;
 
-    if (item.sentReminderKeys.includes(reminderKey)) continue;
-
-    const subscriptions = await PushSubscription.find({
-      userId: item.userId,
-    });
-
+    const subscriptions = await PushSubscription.find({ userId: uid });
     if (!subscriptions.length) continue;
 
-    let allSent = true;
+    for (let idx = 0; idx < userClasses.length; idx++) {
+      const item = userClasses[idx];
+      const isFirstClass = idx === 0;
+      const [startHour, startMinute] = item.startTime.split(":").map(Number);
+      const startMinutes = startHour * 60 + startMinute;
+      const diff = startMinutes - nowMinutes;
 
-    for (const savedSubscription of subscriptions) {
-      try {
-        await webPush.sendNotification(
-          savedSubscription.subscription,
-          JSON.stringify({
-            title: `Class in 15 minutes: ${item.subject}`,
-            body: `${item.startTime}–${item.endTime}${
-              item.room ? ` · Room ${item.room}` : ""
-            }`,
-            url: "/academic-planner",
-          }),
-          { TTL: 3600, urgency: "high" }
-        );
-      } catch (error) {
-        console.error("Push delivery error:", error.statusCode, error.message);
+      if (diff <= 0) continue;
 
-        if (error.statusCode === 404 || error.statusCode === 410) {
-          await PushSubscription.deleteOne({ _id: savedSubscription._id });
-        } else {
-          allSent = false;
+      let shouldNotify = false;
+      if (isFirstClass) {
+        if (firstLead > 0 && diff === firstLead) {
+          shouldNotify = true;
+        } else if (
+          repeat10 &&
+          firstLead > 0 &&
+          diff < firstLead &&
+          diff >= classLead &&
+          diff % 10 === 0
+        ) {
+          shouldNotify = true;
+        } else if (classLead > 0 && diff === classLead) {
+          shouldNotify = true;
+        }
+      } else if (classLead > 0 && diff === classLead) {
+        shouldNotify = true;
+      }
+
+      if (!shouldNotify) continue;
+
+      const reminderKey = `${now.dateKey}-${item._id}-${diff}m`;
+      if (item.sentReminderKeys.includes(reminderKey)) continue;
+
+      const label = diff >= 60 ? `${Math.round(diff / 60)} hour` : `${diff} minutes`;
+      let allSent = true;
+
+      for (const savedSubscription of subscriptions) {
+        try {
+          await webPush.sendNotification(
+            savedSubscription.subscription,
+            JSON.stringify({
+              title: `${isFirstClass ? "First Class" : "Class"} in ${label}: ${item.subject}`,
+              body: `${item.startTime}–${item.endTime}${item.room ? ` · Room ${item.room}` : ""}`,
+              url: "/timetable",
+              tag: reminderKey,
+            }),
+            { TTL: 3600, urgency: "high" }
+          );
+        } catch (error) {
+          console.error("Push delivery error:", error.statusCode, error.message);
+          if ([401, 403, 404, 410].includes(error.statusCode)) {
+            await PushSubscription.deleteOne({ _id: savedSubscription._id });
+          } else {
+            allSent = false;
+          }
         }
       }
-    }
 
-    if (allSent) {
-      await TimetableClass.updateOne(
-        { _id: item._id },
-        { $addToSet: { sentReminderKeys: reminderKey } }
-      );
+      if (allSent) {
+        await TimetableClass.updateOne(
+          { _id: item._id },
+          { $addToSet: { sentReminderKeys: reminderKey } }
+        );
+      }
     }
   }
 }
