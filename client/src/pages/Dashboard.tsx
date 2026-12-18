@@ -115,6 +115,7 @@ useEffect(() => {
   const [newTaskTitle, setNewTaskTitle] = useState("");
   const [newTaskPriority, setNewTaskPriority] = useState<"low" | "medium" | "high">("medium");
   const [newTaskDeadline, setNewTaskDeadline] = useState("");
+  const [newTaskEndTime, setNewTaskEndTime] = useState("23:59");
   const [addingTask, setAddingTask] = useState(false);
   const [activities, setActivities] = useState<Activity[]>([]);
   const [loadingActivities, setLoadingActivities] = useState(true);
@@ -371,13 +372,9 @@ const handleQuickAddTask = async (e: React.FormEvent) => {
 
   setAddingTask(true);
   try {
-    const deadlineDate = newTaskDeadline
-      ? new Date(`${newTaskDeadline}T23:59:00`)
-      : (() => {
-          const d = new Date();
-          d.setHours(23, 59, 0, 0);
-          return d;
-        })();
+    const datePart = newTaskDeadline || todayLocalKey;
+    const timePart = newTaskEndTime || "23:59";
+    const deadlineDate = new Date(`${datePart}T${timePart}:00`);
 
     const data = await apiFetch<{ task: Task }>("/api/tasks", {
       method: "POST",
@@ -394,6 +391,7 @@ const handleQuickAddTask = async (e: React.FormEvent) => {
     }
     setNewTaskTitle("");
     setNewTaskDeadline("");
+    setNewTaskEndTime("23:59");
   } catch (err) {
     console.error("Error creating task:", err);
     alert(err instanceof Error ? err.message : "Could not add task.");
@@ -869,7 +867,15 @@ const focusChartTitle =
                 type="date"
                 value={newTaskDeadline}
                 onChange={(e) => setNewTaskDeadline(e.target.value)}
-                title="Optional deadline date"
+                title="Deadline date"
+                disabled={addingTask}
+              />
+              <input
+                type="time"
+                value={newTaskEndTime}
+                onChange={(e) => setNewTaskEndTime(e.target.value)}
+                title="End time"
+                aria-label="Task end time"
                 disabled={addingTask}
               />
               <select

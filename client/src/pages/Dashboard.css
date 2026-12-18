@@ -1694,6 +1694,7 @@ button.timetable-reminders-button .timetable-reminders-arrow {
 }
 
 .quick-task-form input[type="date"],
+.quick-task-form input[type="time"],
 .quick-task-form select {
   padding: 8px 10px;
   border-radius: 10px;
