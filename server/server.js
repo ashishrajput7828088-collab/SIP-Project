@@ -79,10 +79,17 @@ async function connectDB() {
     throw new Error("MONGO_URI is not set in environment variables.");
   }
   if (!dbConnectPromise) {
-    dbConnectPromise = mongoose.connect(process.env.MONGO_URI).catch((err) => {
-      dbConnectPromise = null;
-      throw err;
-    });
+    dbConnectPromise = mongoose
+      .connect(process.env.MONGO_URI, {
+        maxPoolSize: 10,
+        serverSelectionTimeoutMS: 5000,
+        connectTimeoutMS: 5000,
+        socketTimeoutMS: 15000,
+      })
+      .catch((err) => {
+        dbConnectPromise = null;
+        throw err;
+      });
   }
   return dbConnectPromise;
 }

@@ -1,6 +1,6 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { apiFetch, setAuthSession } from "../lib/api";
+import { apiFetch, apiUrl, setAuthSession } from "../lib/api";
 import "./Login.css";
 
 type AuthUser = {
@@ -35,6 +35,11 @@ export default function Login({ authNotice = "" }: LoginProps) {
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(authNotice);
+
+  // Pre-warm backend serverless function & MongoDB connection while user types
+  useEffect(() => {
+    fetch(apiUrl("/api/health")).catch(() => {});
+  }, []);
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -100,10 +105,11 @@ export default function Login({ authNotice = "" }: LoginProps) {
 
       if (authData.user.studyBuddy) {
         localStorage.setItem("studyBuddy", authData.user.studyBuddy);
-        window.location.href = "/dashboard";
+        window.history.pushState({}, "", "/dashboard");
       } else {
-        window.location.href = "/study-buddy";
+        window.history.pushState({}, "", "/study-buddy");
       }
+      window.dispatchEvent(new Event("aven:navigate"));
     } catch (err) {
       setError(
         err instanceof Error ? err.message : "Unable to complete authentication."

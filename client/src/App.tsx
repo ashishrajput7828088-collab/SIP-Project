@@ -29,13 +29,23 @@ const PROTECTED_ROUTES = new Set([
 ]);
 
 function App() {
-  const path = window.location.pathname;
+  const [path, setPath] = useState(() => window.location.pathname);
   const [token, setToken] = useState<string | null>(() => getToken());
 
   useEffect(() => {
+    const syncRoute = () => {
+      setPath(window.location.pathname);
+      setToken(getToken());
+    };
     const handleAuthCleared = () => setToken(null);
     window.addEventListener("authSessionCleared", handleAuthCleared);
-    return () => window.removeEventListener("authSessionCleared", handleAuthCleared);
+    window.addEventListener("popstate", syncRoute);
+    window.addEventListener("aven:navigate", syncRoute);
+    return () => {
+      window.removeEventListener("authSessionCleared", handleAuthCleared);
+      window.removeEventListener("popstate", syncRoute);
+      window.removeEventListener("aven:navigate", syncRoute);
+    };
   }, []);
 
   useEffect(() => {
